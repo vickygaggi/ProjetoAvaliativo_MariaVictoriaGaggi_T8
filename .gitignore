@@ -1,0 +1,18 @@
+# Credenciais
+.env
+kaggle.json
+.access_token
+
+# Dados
+data/
+
+# Cache Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Ambiente virtual
+.venv/
+venv/
