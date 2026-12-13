@@ -165,7 +165,8 @@ ProjetoAvaliativo_MariaVictoriaGaggi_T8/
 ├── sql/
 │   └── 0_criar_banco.sql
 ├── notebooks/
-│   └── 3_analise.ipynb
+│   ├── 3_analise.ipynb
+│   └── 4_execucao_colab.ipynb
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -188,6 +189,7 @@ não são versionados.
 | 1_extrair.py | Download, leitura e carga dos dados Raw |
 | 2_transformar.py | Transformação e carga dos dados Silver |
 | 3_analise.ipynb | Criação da camada Gold, validações e análises |
+| 4_execucao_colab.ipynb | Execução completa do pipeline no Google Colab |
 | .env.example | Modelo das variáveis de ambiente |
 | .gitignore | Exclusão de arquivos sensíveis e temporários |
 | requirements.txt | Dependências Python |
@@ -471,6 +473,30 @@ validados.
 | Unidades líquidas | 1.562.721 |
 | Unidades devolvidas | 3.164 |
 
+### 8.5. Validação de reprodutibilidade
+
+O pipeline completo foi executado em um ambiente independente
+do Google Colab, utilizando o repositório público e sem depender
+dos dados ou das configurações do ambiente de desenvolvimento.
+
+| Validação | Resultado |
+| --- | --- |
+| Configuração do ambiente | OK |
+| Criação do banco e das tabelas | OK |
+| Extração e carga Raw | OK |
+| Transformação e carga Silver | OK |
+| Construção da camada Gold | OK |
+| Perguntas de negócio | 6 de 6 |
+| Visualização dos gráficos | 6 de 6 |
+| Indicadores de referência | 17 de 17 |
+| Divergências nos indicadores | 0 |
+
+A autenticação do Kaggle foi ajustada para disponibilizar
+o token aos subprocessos Python.
+
+A solução foi validada com sucesso, sem necessidade de
+alterações nos scripts de extração, transformação ou análise.
+
 ## 9. Configuração e execução
 
 O projeto foi desenvolvido e validado no Google Colab,
@@ -479,6 +505,17 @@ utilizando PostgreSQL instalado no ambiente de execução.
 Também pode ser configurado em um ambiente local com
 Python e PostgreSQL, mediante os ajustes necessários
 de instalação e configuração.
+
+O projeto oferece duas alternativas de execução:
+
+- **Execução no Google Colab (recomendada):**
+  utilizar o notebook apresentado na seção 9.10,
+  que automatiza a configuração e a execução do pipeline.
+- **Execução manual:** seguir as instruções das seções
+  9.1 a 9.9 em um ambiente previamente configurado.
+
+Os comandos Bash apresentados na execução manual
+devem ser executados em um terminal compatível.
 
 ### 9.1. Obter o repositório
 
@@ -495,7 +532,7 @@ pip install -r requirements.txt
 
 ### 9.3. Configurar o PostgreSQL
 
-No Google Colab, instalar e iniciar o PostgreSQL:
+Caso seja necessário instalar o PostgreSQL em um ambiente Linux baseado em Debian ou Ubuntu, executar os seguintes comandos com permissões administrativas:
 
 ```bash
 apt-get update
@@ -533,7 +570,7 @@ Antes de executar o script SQL, criar o usuário
 `varejo_user` no PostgreSQL utilizando uma conta
 administrativa.
 
-No Google Colab:
+Em um terminal Linux com as permissões necessárias:
 
 ```bash
 runuser -u postgres -- psql -d postgres
@@ -564,17 +601,43 @@ Para sair do console:
 ### 9.5. Autenticação no Kaggle
 
 É necessário possuir uma conta no Kaggle e aceitar
-as regras da competição Predict Future Sales.
+as regras da competição
+[Predict Future Sales](https://www.kaggle.com/competitions/competitive-data-science-predict-future-sales).
 
-Realizar a autenticação no ambiente de execução:
+Acesse as [configurações da conta Kaggle](https://www.kaggle.com/settings)
+e gere um token de API.
 
-```python
-import kagglehub
+#### Autenticação para execução manual
 
-kagglehub.login()
+Em um terminal Bash, informar o token de forma oculta:
+
+```bash
+read -rs -p "Informe seu token de API do Kaggle: " KAGGLE_API_TOKEN
+export KAGGLE_API_TOKEN
+echo
 ```
 
-Utilizar as próprias credenciais quando solicitadas.
+Executar o script de extração na mesma sessão do terminal.
+
+#### Autenticação no Google Colab
+
+O notebook de execução utiliza:
+
+```python
+import os
+from getpass import getpass
+
+os.environ["KAGGLE_API_TOKEN"] = getpass(
+    "Informe seu token de API do Kaggle: "
+).strip()
+
+assert os.environ["KAGGLE_API_TOKEN"], "Token não informado."
+```
+
+A variável de ambiente permite disponibilizar o token
+aos subprocessos Python responsáveis pela extração.
+
+Utilizar sempre as próprias credenciais.
 
 Nenhuma credencial pessoal deve ser inserida diretamente
 no código-fonte ou publicada no repositório.
@@ -584,7 +647,7 @@ no código-fonte ou publicada no repositório.
 Executar o arquivo `sql/0_criar_banco.sql` com um usuário
 administrativo do PostgreSQL.
 
-No Google Colab, a partir da raiz do projeto:
+Em um terminal Linux, a partir da raiz do projeto e com as permissões necessárias:
 
 ```bash
 runuser -u postgres -- psql -v ON_ERROR_STOP=1 -d postgres < sql/0_criar_banco.sql
@@ -633,6 +696,43 @@ responder às perguntas de negócio.
 
 O notebook foi validado com 23 células de código
 executadas, seis gráficos gerados e nenhum erro de execução.
+
+### 9.10. Execução no Google Colab
+
+Para reproduzir o projeto em um ambiente independente,
+utilize o notebook de execução:
+
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vickygaggi/ProjetoAvaliativo_MariaVictoriaGaggi_T8/blob/main/notebooks/4_execucao_colab.ipynb)
+
+Arquivo:
+[notebooks/4_execucao_colab.ipynb](notebooks/4_execucao_colab.ipynb).
+
+Instruções:
+
+1. Abrir o notebook no Google Colab.
+2. Utilizar um ambiente de execução com CPU.
+3. Executar todas as células na ordem apresentada.
+4. Informar o próprio token do Kaggle quando solicitado.
+5. Aguardar a conclusão das etapas Raw, Silver e Gold.
+6. Conferir as análises, os gráficos e os indicadores finais.
+
+O notebook automatiza:
+
+- Clonagem do repositório público.
+- Instalação das dependências Python.
+- Instalação e configuração do PostgreSQL.
+- Configuração das credenciais locais do banco.
+- Criação do banco de dados e das tabelas.
+- Extração e carga da camada Raw.
+- Transformação e carga da camada Silver.
+- Execução do notebook de análise e construção da camada Gold.
+- Validação dos 17 indicadores de referência.
+
+A execução não realiza commits, merges ou pushes
+e não requer credenciais do GitHub.
+
+Os dados e o banco de dados permanecem no ambiente
+temporário do Google Colab.
 
 ### Ordem de execução
 
